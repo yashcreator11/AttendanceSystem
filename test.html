@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head><title>Attendance Test</title></head>
+<body style="font-family: sans-serif; padding: 20px;">
+  <h2>Upload Attendance CSV</h2>
+  <input type="file" id="fileInput" accept=".csv" />
+  <button onclick="upload()">Upload</button>
+  <button onclick="process()">Process</button>
+  <button onclick="getSummary()">View Summary</button>
+  <pre id="output"></pre>
+
+  <script>
+    const API = 'http://localhost:5000';
+
+    async function upload() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files[0]) {
+        alert('Please select a file first');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const res = await fetch(`${API}/upload`, { method: 'POST', body: formData });
+      const data = await res.json();
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function process() {
+      const res = await fetch(`${API}/process`, { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function getSummary() {
+      const res = await fetch(`${API}/summary`);
+      const data = await res.json();
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
